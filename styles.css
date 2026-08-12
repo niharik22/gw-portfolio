@@ -1201,6 +1201,12 @@ p {
   transform: translateY(0);
 }
 
+.no-intersection-observer [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 @media (max-width: 980px) {
   .hero {
     min-height: auto;

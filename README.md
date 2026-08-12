@@ -15,8 +15,9 @@ Open `http://127.0.0.1:4173`.
 ## Verify
 
 ```bash
+npm install
 npm test
 npm run validate
 ```
 
-The site has no runtime packages and can be deployed as a static website. Its public copy lives in one centralized content model, while the rendering and public-safety validation remain separate.
+The site has no runtime packages and can be deployed as a static website. Playwright is a development-only dependency for browser behavior tests. Its public copy lives in one centralized content model, while the rendering and public-safety validation remain separate.

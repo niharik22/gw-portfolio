@@ -19,14 +19,7 @@ test("recruiter can understand the role and contact Niharik from the opening exp
 
 test("public portfolio publishes all six recruiter-first sections in order", () => {
   const page = renderPortfolioPage(portfolio);
-  const sectionIds = [
-    'id="home"',
-    'id="work"',
-    'id="accelerators"',
-    'id="focus"',
-    'id="career"',
-    'id="contact"',
-  ];
+  const sectionIds = portfolio.sections.map(({ id }) => `id="${id}"`);
 
   const positions = sectionIds.map((id) => page.indexOf(id));
   assert.ok(positions.every((position) => position >= 0));
@@ -93,7 +86,7 @@ test("rendered page exposes accessible navigation, landmarks, and portrait text"
   assert.match(page, /class="skip-link" href="#main-content"/);
   assert.match(page, /<nav[^>]+aria-label="Primary navigation"/);
   assert.match(page, /<main id="main-content">/);
-  assert.match(page, /<h1 id="hero-heading">Guidewire Integration Technical Lead<\/h1>/);
+  assert.match(page, /<h1 id="home-heading">Guidewire Integration Technical Lead<\/h1>/);
   assert.match(page, /alt="Niharik Kalpam, Guidewire Integration Technical Lead"/);
   assert.match(page, /aria-expanded="false" aria-controls="site-navigation"/);
 });
@@ -107,4 +100,25 @@ test("visual behavior preserves a static experience for reduced motion", async (
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /\.js \[data-reveal\][^{]*\{[^}]*opacity:\s*1;[^}]*transform:\s*none;/s);
   assert.match(app, /prefersReducedMotion\.matches/);
+  assert.match(app, /if \(supportsIntersectionObserver\)/);
+});
+
+test("centralized content owns section order, navigation labels, and public section copy", () => {
+  assert.deepEqual(
+    portfolio.sections.map(({ key }) => key),
+    ["hero", "work", "accelerators", "focus", "career", "contact"],
+  );
+
+  for (const section of portfolio.sections.filter(({ key }) => key !== "hero")) {
+    assert.ok(section.kicker);
+    assert.equal(section.heading.length, 2);
+    assert.ok(section.description);
+  }
+
+  assert.deepEqual(
+    portfolio.sections
+      .filter(({ navigation }) => navigation)
+      .map(({ navigation }) => navigation.label),
+    ["Work", "Accelerators", "Focus", "Career", "Let’s talk"],
+  );
 });

@@ -23,15 +23,14 @@ const renderTags = (items) =>
     .join("")}</ul>`;
 
 const renderContactLink = (contact, compact = false) => {
-  const external = contact.href.startsWith("http");
   const className = compact
     ? "contact-link contact-link--compact"
-    : `button button--${contact.kind}`;
+    : `button button--${contact.appearance}`;
   const label = compact ? contact.shortLabel : contact.label;
-  const icon = contact.href.startsWith("mailto:") ? mailIcon : arrowIcon;
+  const icon = contact.channel === "email" ? mailIcon : arrowIcon;
 
   return `<a class="${className}" href="${escapeHtml(contact.href)}"${
-    external ? ' target="_blank" rel="noreferrer"' : ""
+    contact.external ? ' target="_blank" rel="noreferrer"' : ""
   }>${escapeHtml(label)}${icon}</a>`;
 };
 
@@ -125,152 +124,156 @@ const renderCredential = (credential) => `
     </span>
   </li>`;
 
+const renderSectionHeading = (section, split = false) => {
+  const heading = `<h2 id="${escapeHtml(section.id)}-heading">${escapeHtml(
+    section.heading[0],
+  )}<br /><span>${escapeHtml(section.heading[1])}</span></h2>`;
+
+  if (split) {
+    return `<div class="section-heading section-heading--split reveal" data-reveal>
+      <div>
+        <p class="section-kicker">${escapeHtml(section.kicker)}</p>
+        ${heading}
+      </div>
+      <p>${escapeHtml(section.description)}</p>
+    </div>`;
+  }
+
+  return `<div class="section-heading reveal" data-reveal>
+    <p class="section-kicker">${escapeHtml(section.kicker)}</p>
+    ${heading}
+    <p>${escapeHtml(section.description)}</p>
+  </div>`;
+};
+
+const renderHeroSection = (section, portfolio) => {
+  const { identity } = portfolio;
+
+  return `<section class="hero section-shell" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
+    <div class="hero__ambient hero__ambient--one" aria-hidden="true"></div>
+    <div class="hero__ambient hero__ambient--two" aria-hidden="true"></div>
+    <div class="hero__copy">
+      <p class="eyebrow"><span></span>${escapeHtml(identity.eyebrow)}</p>
+      <h1 id="${escapeHtml(section.id)}-heading">${escapeHtml(identity.role)}</h1>
+      <p class="hero__introduction">${escapeHtml(identity.introduction)}</p>
+      <div class="credential-badge">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+          <path d="M12 2.5 15 5l3.9.1.9 3.8 2.7 2.9-1.6 3.6.8 3.8-3.5 1.7L12 22l-3.5-2.1L5 18.2l.8-3.8-1.6-3.6 2.7-2.9.9-3.8L12 5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.3" />
+          <path d="m8.8 12 2 2 4.4-4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+        </svg>
+        <span>${escapeHtml(identity.credential)}</span>
+      </div>
+      <div class="hero__actions">${portfolio.contacts.map((contact) => renderContactLink(contact)).join("")}</div>
+      <div class="hero__meta">
+        <span>${escapeHtml(identity.meta[0])}</span>
+        <span aria-hidden="true"></span>
+        <span>${escapeHtml(identity.meta[1])}</span>
+      </div>
+    </div>
+    <div class="hero__portrait" aria-label="Professional portrait">
+      <div class="portrait-frame">
+        <div class="portrait-frame__grid" aria-hidden="true"></div>
+        <div class="portrait-frame__orbit portrait-frame__orbit--one" aria-hidden="true"></div>
+        <div class="portrait-frame__orbit portrait-frame__orbit--two" aria-hidden="true"></div>
+        <img src="${escapeHtml(identity.headshot.src)}" alt="${escapeHtml(identity.headshot.alt)}" width="853" height="1280" fetchpriority="high" />
+        <div class="portrait-frame__label">
+          <span>${escapeHtml(identity.portraitLabel.eyebrow)}</span>
+          <strong>${escapeHtml(identity.portraitLabel.value)}</strong>
+        </div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#${escapeHtml(section.scrollTarget)}">
+      <span>${escapeHtml(section.scrollLabel)}</span>
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20"><path d="M10 3v13m0 0 5-5m-5 5-5-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
+    </a>
+  </section>`;
+};
+
+const renderWorkSection = (section, portfolio) => `
+  <section class="section section-shell" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
+    ${renderSectionHeading(section)}
+    <div class="case-study-list">${portfolio.caseStudies.map(renderCaseStudy).join("")}</div>
+  </section>`;
+
+const renderAcceleratorsSection = (section, portfolio) => `
+  <section class="section section--tinted" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
+    <div class="section-shell">
+      ${renderSectionHeading(section, true)}
+      <div class="accelerator-grid">${portfolio.accelerators.map(renderAccelerator).join("")}</div>
+      <p class="pilot-note reveal" data-reveal><span aria-hidden="true">✦</span>${escapeHtml(section.note)}</p>
+    </div>
+  </section>`;
+
+const renderFocusSection = (section, portfolio) => `
+  <section class="section section-shell" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
+    ${renderSectionHeading(section)}
+    <div class="focus-grid">${portfolio.focusAreas.map(renderFocusArea).join("")}</div>
+  </section>`;
+
+const renderCareerSection = (section, portfolio) => `
+  <section class="section section--tinted" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
+    <div class="section-shell">
+      ${renderSectionHeading(section, true)}
+      <div class="career-layout">
+        <ol class="career-list" aria-label="Career history">${portfolio.career.map(renderCareerItem).join("")}</ol>
+        <aside class="credentials-panel reveal" data-reveal aria-labelledby="credentials-heading">
+          <p class="micro-label" id="credentials-heading">${escapeHtml(section.credentialsLabel)}</p>
+          <ul>${portfolio.credentials.map(renderCredential).join("")}</ul>
+        </aside>
+      </div>
+    </div>
+  </section>`;
+
+const renderContactSection = (section, portfolio) => `
+  <section class="contact-section section-shell" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
+    <div class="contact-section__ambient" aria-hidden="true"></div>
+    <p class="section-kicker reveal" data-reveal>${escapeHtml(section.kicker)}</p>
+    <h2 id="${escapeHtml(section.id)}-heading" class="reveal" data-reveal>${escapeHtml(section.heading[0])}<br /><span>${escapeHtml(section.heading[1])}</span></h2>
+    <p class="contact-section__copy reveal" data-reveal>${escapeHtml(section.description)}</p>
+    <div class="contact-section__actions reveal" data-reveal>${portfolio.contacts.map((contact) => renderContactLink(contact, true)).join("")}</div>
+  </section>`;
+
+const sectionRenderers = {
+  hero: renderHeroSection,
+  work: renderWorkSection,
+  accelerators: renderAcceleratorsSection,
+  focus: renderFocusSection,
+  career: renderCareerSection,
+  contact: renderContactSection,
+};
+
 export function renderPortfolioPage(portfolio) {
   const { identity } = portfolio;
+  const homeSection = portfolio.sections.find(({ key }) => key === "hero");
+  const navigationSections = portfolio.sections.filter(({ navigation }) => navigation);
 
   return `
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header" data-header>
       <div class="site-header__inner">
-        <a class="wordmark" href="#home" aria-label="${escapeHtml(identity.name)} — Home">
-          <span>${escapeHtml(identity.initials)}</span>
-          <span>${escapeHtml(identity.name)}</span>
+        <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="${escapeHtml(identity.name)} — Home">
+          <span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span>
         </a>
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-button>
-          <span class="sr-only">Toggle navigation</span>
-          <span></span><span></span>
+          <span class="sr-only">Toggle navigation</span><span></span><span></span>
         </button>
         <nav class="site-nav" id="site-navigation" aria-label="Primary navigation" data-navigation>
-          ${portfolio.navigation
+          ${navigationSections
             .map(
-              (item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`,
+              (section) => `<a class="${section.navigation.appearance === "contact" ? "site-nav__contact" : ""}" href="#${escapeHtml(section.id)}">${escapeHtml(section.navigation.label)}</a>`,
             )
             .join("")}
-          <a class="site-nav__contact" href="#contact">Let’s talk</a>
         </nav>
       </div>
     </header>
-
-    <main id="main-content">
-      <section class="hero section-shell" id="home" aria-labelledby="hero-heading">
-        <div class="hero__ambient hero__ambient--one" aria-hidden="true"></div>
-        <div class="hero__ambient hero__ambient--two" aria-hidden="true"></div>
-        <div class="hero__copy">
-          <p class="eyebrow"><span></span>${escapeHtml(identity.eyebrow)}</p>
-          <h1 id="hero-heading">${escapeHtml(identity.role)}</h1>
-          <p class="hero__introduction">${escapeHtml(identity.introduction)}</p>
-          <div class="credential-badge">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
-              <path d="M12 2.5 15 5l3.9.1.9 3.8 2.7 2.9-1.6 3.6.8 3.8-3.5 1.7L12 22l-3.5-2.1L5 18.2l.8-3.8-1.6-3.6 2.7-2.9.9-3.8L12 5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.3" />
-              <path d="m8.8 12 2 2 4.4-4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-            </svg>
-            <span>${escapeHtml(identity.credential)}</span>
-          </div>
-          <div class="hero__actions">
-            ${portfolio.contacts.map((contact) => renderContactLink(contact)).join("")}
-          </div>
-          <div class="hero__meta">
-            <span>Based in ${escapeHtml(identity.location)}</span>
-            <span aria-hidden="true"></span>
-            <span>Architecture · Delivery · Mentoring</span>
-          </div>
-        </div>
-        <div class="hero__portrait" aria-label="Professional portrait">
-          <div class="portrait-frame">
-            <div class="portrait-frame__grid" aria-hidden="true"></div>
-            <div class="portrait-frame__orbit portrait-frame__orbit--one" aria-hidden="true"></div>
-            <div class="portrait-frame__orbit portrait-frame__orbit--two" aria-hidden="true"></div>
-            <img src="${escapeHtml(identity.headshot.src)}" alt="${escapeHtml(identity.headshot.alt)}" width="803" height="1262" fetchpriority="high" />
-            <div class="portrait-frame__label">
-              <span>Technical lead</span>
-              <strong>Insurance platforms</strong>
-            </div>
-          </div>
-        </div>
-        <a class="scroll-cue" href="#work">
-          <span>Selected work</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20"><path d="M10 3v13m0 0 5-5m-5 5-5-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
-        </a>
-      </section>
-
-      <section class="section section-shell" id="work" aria-labelledby="work-heading">
-        <div class="section-heading reveal" data-reveal>
-          <p class="section-kicker">Selected work</p>
-          <h2 id="work-heading">Engineering leadership,<br /><span>made tangible.</span></h2>
-          <p>Three capability-led narratives showing how I modernize platforms, strengthen reliability, and make delivery knowledge reusable.</p>
-        </div>
-        <div class="case-study-list">
-          ${portfolio.caseStudies.map(renderCaseStudy).join("")}
-        </div>
-      </section>
-
-      <section class="section section--tinted" id="accelerators" aria-labelledby="accelerators-heading">
-        <div class="section-shell">
-          <div class="section-heading section-heading--split reveal" data-reveal>
-            <div>
-              <p class="section-kicker">AI Delivery Accelerators</p>
-              <h2 id="accelerators-heading">Better context.<br /><span>Stronger engineering judgment.</span></h2>
-            </div>
-            <p>Concepts I own and shape within EY’s delivery-excellence pilot. Each keeps engineers in control and grounds assistance in approved project knowledge.</p>
-          </div>
-          <div class="accelerator-grid">
-            ${portfolio.accelerators.map(renderAccelerator).join("")}
-          </div>
-          <p class="pilot-note reveal" data-reveal>
-            <span aria-hidden="true">✦</span>
-            These initiatives are presented as design and pilot work—not delivered client systems.
-          </p>
-        </div>
-      </section>
-
-      <section class="section section-shell" id="focus" aria-labelledby="focus-heading">
-        <div class="section-heading reveal" data-reveal>
-          <p class="section-kicker">Technical focus</p>
-          <h2 id="focus-heading">Depth where insurance<br /><span>platforms connect.</span></h2>
-          <p>A focused capability set spanning core Guidewire engineering, dependable integration, and governed AI assistance.</p>
-        </div>
-        <div class="focus-grid">
-          ${portfolio.focusAreas.map(renderFocusArea).join("")}
-        </div>
-      </section>
-
-      <section class="section section--tinted" id="career" aria-labelledby="career-heading">
-        <div class="section-shell">
-          <div class="section-heading section-heading--split reveal" data-reveal>
-            <div>
-              <p class="section-kicker">Career & credentials</p>
-              <h2 id="career-heading">A career built around<br /><span>complex systems.</span></h2>
-            </div>
-            <p>Progressive Guidewire delivery experience, reinforced by current cloud-integration certification and a broader backend foundation.</p>
-          </div>
-          <div class="career-layout">
-            <ol class="career-list" aria-label="Career history">
-              ${portfolio.career.map(renderCareerItem).join("")}
-            </ol>
-            <aside class="credentials-panel reveal" data-reveal aria-labelledby="credentials-heading">
-              <p class="micro-label" id="credentials-heading">Selected credentials</p>
-              <ul>${portfolio.credentials.map(renderCredential).join("")}</ul>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <section class="contact-section section-shell" id="contact" aria-labelledby="contact-heading">
-        <div class="contact-section__ambient" aria-hidden="true"></div>
-        <p class="section-kicker reveal" data-reveal>Start a conversation</p>
-        <h2 id="contact-heading" class="reveal" data-reveal>Building dependable insurance<br /><span>platforms takes good dialogue.</span></h2>
-        <p class="contact-section__copy reveal" data-reveal>If you’re hiring for Guidewire integration leadership, platform modernization, or applied AI in engineering delivery, I’d be glad to compare notes.</p>
-        <div class="contact-section__actions reveal" data-reveal>
-          ${portfolio.contacts.map((contact) => renderContactLink(contact, true)).join("")}
-        </div>
-      </section>
-    </main>
-
+    <main id="main-content">${portfolio.sections
+      .map((section) => sectionRenderers[section.key](section, portfolio))
+      .join("")}</main>
     <footer class="site-footer">
       <div class="section-shell site-footer__inner">
-        <a class="wordmark" href="#home" aria-label="Back to the top"><span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span></a>
-        <p>Guidewire integration leadership · Texas</p>
-        <a href="#home">Back to top <span aria-hidden="true">↑</span></a>
+        <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="Back to the top"><span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span></a>
+        <p>${escapeHtml(portfolio.footer.description)}</p>
+        <a href="#${escapeHtml(homeSection.id)}">${escapeHtml(portfolio.footer.backToTop)} <span aria-hidden="true">↑</span></a>
       </div>
     </footer>`;
 }

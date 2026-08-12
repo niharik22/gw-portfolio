@@ -1,4 +1,11 @@
 export const portfolio = {
+  meta: {
+    title: "Niharik Kalpam · Guidewire Integration Technical Lead",
+    description:
+      "Niharik Kalpam is a Guidewire Integration Technical Lead specializing in P&C insurance-platform modernization, production reliability, and AI-enabled delivery accelerators.",
+    socialDescription:
+      "Guidewire integration leadership across PolicyCenter, ClaimCenter, BillingCenter, production reliability, and applied AI for engineering delivery.",
+  },
   identity: {
     name: "Niharik Kalpam",
     initials: "NK",
@@ -8,35 +15,102 @@ export const portfolio = {
       "I lead the design and modernization of PolicyCenter, ClaimCenter, and BillingCenter integrations for P&C insurance platforms. I pair production engineering with AI-enabled delivery accelerators that make complex systems easier to understand, diagnose, and evolve.",
     credential: "Guidewire Certified Ace · Palisades · Cloud Integration",
     location: "Texas, United States",
+    meta: [
+      "Based in Texas, United States",
+      "Architecture · Delivery · Mentoring",
+    ],
+    portraitLabel: {
+      eyebrow: "Technical lead",
+      value: "Insurance platforms",
+    },
     headshot: {
       src: "./assets/niharik-kalpam.png",
       alt: "Niharik Kalpam, Guidewire Integration Technical Lead",
     },
   },
-  navigation: [
-    { label: "Work", href: "#work" },
-    { label: "Accelerators", href: "#accelerators" },
-    { label: "Focus", href: "#focus" },
-    { label: "Career", href: "#career" },
+  sections: [
+    {
+      key: "hero",
+      id: "home",
+      scrollLabel: "Selected work",
+      scrollTarget: "work",
+    },
+    {
+      key: "work",
+      id: "work",
+      navigation: { label: "Work" },
+      kicker: "Selected work",
+      heading: ["Engineering leadership,", "made tangible."],
+      description:
+        "Three capability-led narratives showing how I modernize platforms, strengthen reliability, and make delivery knowledge reusable.",
+    },
+    {
+      key: "accelerators",
+      id: "accelerators",
+      navigation: { label: "Accelerators" },
+      kicker: "AI Delivery Accelerators",
+      heading: ["Better context.", "Stronger engineering judgment."],
+      description:
+        "Concepts I own and shape within EY’s delivery-excellence pilot. Each keeps engineers in control and grounds assistance in approved project knowledge.",
+      note:
+        "These initiatives are presented as design and pilot work—not delivered client systems.",
+    },
+    {
+      key: "focus",
+      id: "focus",
+      navigation: { label: "Focus" },
+      kicker: "Technical focus",
+      heading: ["Depth where insurance", "platforms connect."],
+      description:
+        "A focused capability set spanning core Guidewire engineering, dependable integration, and governed AI assistance.",
+    },
+    {
+      key: "career",
+      id: "career",
+      navigation: { label: "Career" },
+      kicker: "Career & credentials",
+      heading: ["A career built around", "complex systems."],
+      description:
+        "Progressive Guidewire delivery experience, reinforced by current cloud-integration certification and a broader backend foundation.",
+      credentialsLabel: "Selected credentials",
+    },
+    {
+      key: "contact",
+      id: "contact",
+      navigation: { label: "Let’s talk", appearance: "contact" },
+      kicker: "Start a conversation",
+      heading: [
+        "Building dependable insurance",
+        "platforms takes good dialogue.",
+      ],
+      description:
+        "If you’re hiring for Guidewire integration leadership, platform modernization, or applied AI in engineering delivery, I’d be glad to compare notes.",
+    },
   ],
   contacts: [
     {
       label: "Email Niharik",
       shortLabel: "Email",
       href: "mailto:niharikofficial@gmail.com",
-      kind: "primary",
+      channel: "email",
+      appearance: "primary",
+      external: false,
     },
     {
       label: "GitHub",
       shortLabel: "GitHub",
       href: "https://github.com/niharik22",
-      kind: "secondary",
+      channel: "github",
+      appearance: "secondary",
+      external: true,
     },
     {
       label: "LinkedIn",
       shortLabel: "LinkedIn",
       href: "https://www.linkedin.com/in/niharik-kalpam/",
-      kind: "secondary",
+      channel: "linkedin",
+      appearance: "secondary",
+      external: true,
     },
   ],
   caseStudies: [
@@ -242,4 +316,8 @@ export const portfolio = {
       issuer: "HackerRank",
     },
   ],
+  footer: {
+    description: "Guidewire integration leadership · Texas",
+    backToTop: "Back to top",
+  },
 };

@@ -4,6 +4,12 @@ import { renderPortfolioPage } from "./render.js";
 const app = document.querySelector("#app");
 app.innerHTML = renderPortfolioPage(portfolio);
 
+document.title = portfolio.meta.title;
+document.querySelector('meta[name="description"]').content = portfolio.meta.description;
+document.querySelector('meta[property="og:title"]').content = portfolio.meta.title;
+document.querySelector('meta[property="og:description"]').content =
+  portfolio.meta.socialDescription;
+
 const header = document.querySelector("[data-header]");
 const menuButton = document.querySelector("[data-menu-button]");
 const navigation = document.querySelector("[data-navigation]");
@@ -41,30 +47,38 @@ const sections = navigationLinks
   .map((link) => document.querySelector(link.getAttribute("href")))
   .filter(Boolean);
 
-const activeSectionObserver = new IntersectionObserver(
-  (entries) => {
-    const visible = entries
-      .filter((entry) => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+const supportsIntersectionObserver = "IntersectionObserver" in window;
 
-    if (!visible) return;
+if (!supportsIntersectionObserver) {
+  document.documentElement.classList.add("no-intersection-observer");
+}
 
-    navigationLinks.forEach((link) => {
-      const isActive = link.getAttribute("href") === `#${visible.target.id}`;
-      link.classList.toggle("is-active", isActive);
-      if (isActive) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  },
-  { rootMargin: "-30% 0px -55%", threshold: [0, 0.2, 0.5] },
-);
+if (supportsIntersectionObserver) {
+  const activeSectionObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
 
-sections.forEach((section) => activeSectionObserver.observe(section));
+      if (!visible) return;
+
+      navigationLinks.forEach((link) => {
+        const isActive = link.getAttribute("href") === `#${visible.target.id}`;
+        link.classList.toggle("is-active", isActive);
+        if (isActive) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    },
+    { rootMargin: "-30% 0px -55%", threshold: [0, 0.2, 0.5] },
+  );
+
+  sections.forEach((section) => activeSectionObserver.observe(section));
+}
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const revealItems = [...document.querySelectorAll("[data-reveal]")];
 
-if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
+if (prefersReducedMotion.matches || !supportsIntersectionObserver) {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 } else {
   const revealObserver = new IntersectionObserver(
