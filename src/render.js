@@ -165,7 +165,7 @@ const renderHeroSection = (section, portfolio) => {
       </div>
       <div class="hero__actions">${portfolio.contacts.map((contact) => renderContactLink(contact)).join("")}</div>
       <div class="hero__meta">
-        <span>Based in ${escapeHtml(identity.location)}</span>
+        <span>${escapeHtml(portfolio.labels.basedIn)} ${escapeHtml(identity.location)}</span>
         <span aria-hidden="true"></span>
         <span>${escapeHtml(identity.expertiseLine)}</span>
       </div>
@@ -251,7 +251,7 @@ export function renderPortfolioPage(portfolio) {
     <a class="skip-link" href="#main-content">${escapeHtml(portfolio.labels.skipToContent)}</a>
     <header class="site-header" data-header>
       <div class="site-header__inner">
-        <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="${escapeHtml(identity.name)} — Home">
+        <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="${escapeHtml(identity.name)} — ${escapeHtml(portfolio.labels.home)}">
           <span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span>
         </a>
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-button>

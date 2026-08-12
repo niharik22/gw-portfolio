@@ -11,6 +11,8 @@ export const portfolio = {
     selectedEvidence: "Selected evidence",
     careerHistory: "Career history",
     backToTop: "Back to the top",
+    basedIn: "Based in",
+    home: "Home",
   },
   meta: {
     title: "Niharik Kalpam · Guidewire Integration Technical Lead",
