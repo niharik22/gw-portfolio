@@ -17,8 +17,8 @@ const mailIcon = `
     <path d="m4 6 6 5 6-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
   </svg>`;
 
-const renderTags = (items) =>
-  `<ul class="tag-list" aria-label="Capabilities">${items
+const renderTags = (items, label) =>
+  `<ul class="tag-list" aria-label="${escapeHtml(label)}">${items
     .map((item) => `<li>${escapeHtml(item)}</li>`)
     .join("")}</ul>`;
 
@@ -34,7 +34,7 @@ const renderContactLink = (contact, compact = false) => {
   }>${escapeHtml(label)}${icon}</a>`;
 };
 
-const renderCaseStudy = (study) => `
+const renderCaseStudy = (study, labels) => `
   <article class="case-study reveal" data-reveal>
     <div class="case-study__rail" aria-hidden="true">
       <span>${escapeHtml(study.number)}</span>
@@ -50,25 +50,25 @@ const renderCaseStudy = (study) => `
       </div>
       <div class="case-study__body">
         <div class="narrative-block">
-          <p class="micro-label">Context</p>
+          <p class="micro-label">${escapeHtml(labels.context)}</p>
           <p>${escapeHtml(study.context)}</p>
         </div>
         <div class="narrative-block">
-          <p class="micro-label">Leadership contribution</p>
+          <p class="micro-label">${escapeHtml(labels.leadershipContribution)}</p>
           <p>${escapeHtml(study.contribution)}</p>
         </div>
         <div class="narrative-block narrative-block--wide">
-          <p class="micro-label">Engineering approach</p>
+          <p class="micro-label">${escapeHtml(labels.engineeringApproach)}</p>
           <p>${escapeHtml(study.approach)}</p>
         </div>
       </div>
       <div class="evidence-panel">
-        <p class="micro-label">Selected evidence</p>
+        <p class="micro-label">${escapeHtml(labels.selectedEvidence)}</p>
         <ul>${study.evidence
           .map((evidence) => `<li>${escapeHtml(evidence)}</li>`)
           .join("")}</ul>
       </div>
-      ${renderTags(study.capabilities)}
+      ${renderTags(study.capabilities, labels.capabilities)}
     </div>
   </article>`;
 
@@ -94,12 +94,12 @@ const renderAccelerator = (accelerator) => `
       .join("")}</ul>
   </article>`;
 
-const renderFocusArea = (area) => `
+const renderFocusArea = (area, labels) => `
   <article class="focus-card reveal" data-reveal>
     <span class="focus-card__number">${escapeHtml(area.number)}</span>
     <h3>${escapeHtml(area.title)}</h3>
     <p>${escapeHtml(area.description)}</p>
-    ${renderTags(area.capabilities)}
+    ${renderTags(area.capabilities, labels.capabilities)}
   </article>`;
 
 const renderCareerItem = (item) => `
@@ -165,12 +165,12 @@ const renderHeroSection = (section, portfolio) => {
       </div>
       <div class="hero__actions">${portfolio.contacts.map((contact) => renderContactLink(contact)).join("")}</div>
       <div class="hero__meta">
-        <span>${escapeHtml(identity.meta[0])}</span>
+        <span>Based in ${escapeHtml(identity.location)}</span>
         <span aria-hidden="true"></span>
-        <span>${escapeHtml(identity.meta[1])}</span>
+        <span>${escapeHtml(identity.expertiseLine)}</span>
       </div>
     </div>
-    <div class="hero__portrait" aria-label="Professional portrait">
+    <div class="hero__portrait" aria-label="${escapeHtml(portfolio.labels.professionalPortrait)}">
       <div class="portrait-frame">
         <div class="portrait-frame__grid" aria-hidden="true"></div>
         <div class="portrait-frame__orbit portrait-frame__orbit--one" aria-hidden="true"></div>
@@ -192,7 +192,7 @@ const renderHeroSection = (section, portfolio) => {
 const renderWorkSection = (section, portfolio) => `
   <section class="section section-shell" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
     ${renderSectionHeading(section)}
-    <div class="case-study-list">${portfolio.caseStudies.map(renderCaseStudy).join("")}</div>
+    <div class="case-study-list">${portfolio.caseStudies.map((study) => renderCaseStudy(study, portfolio.labels)).join("")}</div>
   </section>`;
 
 const renderAcceleratorsSection = (section, portfolio) => `
@@ -207,7 +207,7 @@ const renderAcceleratorsSection = (section, portfolio) => `
 const renderFocusSection = (section, portfolio) => `
   <section class="section section-shell" id="${escapeHtml(section.id)}" aria-labelledby="${escapeHtml(section.id)}-heading">
     ${renderSectionHeading(section)}
-    <div class="focus-grid">${portfolio.focusAreas.map(renderFocusArea).join("")}</div>
+    <div class="focus-grid">${portfolio.focusAreas.map((area) => renderFocusArea(area, portfolio.labels)).join("")}</div>
   </section>`;
 
 const renderCareerSection = (section, portfolio) => `
@@ -215,7 +215,7 @@ const renderCareerSection = (section, portfolio) => `
     <div class="section-shell">
       ${renderSectionHeading(section, true)}
       <div class="career-layout">
-        <ol class="career-list" aria-label="Career history">${portfolio.career.map(renderCareerItem).join("")}</ol>
+        <ol class="career-list" aria-label="${escapeHtml(portfolio.labels.careerHistory)}">${portfolio.career.map(renderCareerItem).join("")}</ol>
         <aside class="credentials-panel reveal" data-reveal aria-labelledby="credentials-heading">
           <p class="micro-label" id="credentials-heading">${escapeHtml(section.credentialsLabel)}</p>
           <ul>${portfolio.credentials.map(renderCredential).join("")}</ul>
@@ -248,16 +248,16 @@ export function renderPortfolioPage(portfolio) {
   const navigationSections = portfolio.sections.filter(({ navigation }) => navigation);
 
   return `
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">${escapeHtml(portfolio.labels.skipToContent)}</a>
     <header class="site-header" data-header>
       <div class="site-header__inner">
         <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="${escapeHtml(identity.name)} — Home">
           <span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span>
         </a>
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-button>
-          <span class="sr-only">Toggle navigation</span><span></span><span></span>
+          <span class="sr-only">${escapeHtml(portfolio.labels.toggleNavigation)}</span><span></span><span></span>
         </button>
-        <nav class="site-nav" id="site-navigation" aria-label="Primary navigation" data-navigation>
+        <nav class="site-nav" id="site-navigation" aria-label="${escapeHtml(portfolio.labels.primaryNavigation)}" data-navigation>
           ${navigationSections
             .map(
               (section) => `<a class="${section.navigation.appearance === "contact" ? "site-nav__contact" : ""}" href="#${escapeHtml(section.id)}">${escapeHtml(section.navigation.label)}</a>`,
@@ -271,7 +271,7 @@ export function renderPortfolioPage(portfolio) {
       .join("")}</main>
     <footer class="site-footer">
       <div class="section-shell site-footer__inner">
-        <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="Back to the top"><span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span></a>
+        <a class="wordmark" href="#${escapeHtml(homeSection.id)}" aria-label="${escapeHtml(portfolio.labels.backToTop)}"><span>${escapeHtml(identity.initials)}</span><span>${escapeHtml(identity.name)}</span></a>
         <p>${escapeHtml(portfolio.footer.description)}</p>
         <a href="#${escapeHtml(homeSection.id)}">${escapeHtml(portfolio.footer.backToTop)} <span aria-hidden="true">↑</span></a>
       </div>

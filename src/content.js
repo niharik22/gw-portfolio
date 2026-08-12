@@ -1,4 +1,17 @@
 export const portfolio = {
+  labels: {
+    skipToContent: "Skip to main content",
+    primaryNavigation: "Primary navigation",
+    toggleNavigation: "Toggle navigation",
+    professionalPortrait: "Professional portrait",
+    capabilities: "Capabilities",
+    context: "Context",
+    leadershipContribution: "Leadership contribution",
+    engineeringApproach: "Engineering approach",
+    selectedEvidence: "Selected evidence",
+    careerHistory: "Career history",
+    backToTop: "Back to the top",
+  },
   meta: {
     title: "Niharik Kalpam · Guidewire Integration Technical Lead",
     description:
@@ -15,10 +28,7 @@ export const portfolio = {
       "I lead the design and modernization of PolicyCenter, ClaimCenter, and BillingCenter integrations for P&C insurance platforms. I pair production engineering with AI-enabled delivery accelerators that make complex systems easier to understand, diagnose, and evolve.",
     credential: "Guidewire Certified Ace · Palisades · Cloud Integration",
     location: "Texas, United States",
-    meta: [
-      "Based in Texas, United States",
-      "Architecture · Delivery · Mentoring",
-    ],
+    expertiseLine: "Architecture · Delivery · Mentoring",
     portraitLabel: {
       eyebrow: "Technical lead",
       value: "Insurance platforms",

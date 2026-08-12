@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 
 import { portfolio } from "../src/content.js";
 import { renderPortfolioPage } from "../src/render.js";
@@ -89,18 +88,6 @@ test("rendered page exposes accessible navigation, landmarks, and portrait text"
   assert.match(page, /<h1 id="home-heading">Guidewire Integration Technical Lead<\/h1>/);
   assert.match(page, /alt="Niharik Kalpam, Guidewire Integration Technical Lead"/);
   assert.match(page, /aria-expanded="false" aria-controls="site-navigation"/);
-});
-
-test("visual behavior preserves a static experience for reduced motion", async () => {
-  const [styles, app] = await Promise.all([
-    readFile(new URL("../styles.css", import.meta.url), "utf8"),
-    readFile(new URL("../src/app.js", import.meta.url), "utf8"),
-  ]);
-
-  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(styles, /\.js \[data-reveal\][^{]*\{[^}]*opacity:\s*1;[^}]*transform:\s*none;/s);
-  assert.match(app, /prefersReducedMotion\.matches/);
-  assert.match(app, /if \(supportsIntersectionObserver\)/);
 });
 
 test("centralized content owns section order, navigation labels, and public section copy", () => {

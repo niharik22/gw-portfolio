@@ -19,7 +19,7 @@ const closeServer = (server) =>
     server.close((error) => (error ? reject(error) : resolve()));
   });
 
-test("keyboard users can reach navigation and contact actions", async (context) => {
+const openTestPortfolio = async (context, options = {}) => {
   const server = createPortfolioServer();
   const address = await listen(server);
   const browser = await chromium.launch({
@@ -32,8 +32,22 @@ test("keyboard users can reach navigation and contact actions", async (context) 
     await closeServer(server);
   });
 
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const browserContext = options.beforePage || options.contextOptions
+    ? await browser.newContext(options.contextOptions)
+    : undefined;
+  if (options.beforePage) await options.beforePage(browserContext);
+
+  const page = browserContext
+    ? await browserContext.newPage()
+    : await browser.newPage({ viewport: options.viewport });
   await page.goto(`http://127.0.0.1:${address.port}/`);
+  return page;
+};
+
+test("keyboard users can reach navigation and contact actions", async (context) => {
+  const page = await openTestPortfolio(context, {
+    viewport: { width: 1280, height: 800 },
+  });
 
   const reachedHrefs = [];
   for (let index = 0; index < 14; index += 1) {
@@ -56,20 +70,9 @@ test("keyboard users can reach navigation and contact actions", async (context) 
 });
 
 test("mobile menu is keyboard operable and closes after navigation", async (context) => {
-  const server = createPortfolioServer();
-  const address = await listen(server);
-  const browser = await chromium.launch({
-    executablePath: chromeExecutable,
-    headless: true,
+  const page = await openTestPortfolio(context, {
+    viewport: { width: 390, height: 844 },
   });
-
-  context.after(async () => {
-    await browser.close();
-    await closeServer(server);
-  });
-
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(`http://127.0.0.1:${address.port}/`);
 
   const menuButton = page.getByRole("button", { name: "Toggle navigation" });
   await menuButton.focus();
@@ -86,26 +89,29 @@ test("mobile menu is keyboard operable and closes after navigation", async (cont
 });
 
 test("browsers without IntersectionObserver retain visible static content", async (context) => {
-  const server = createPortfolioServer();
-  const address = await listen(server);
-  const browser = await chromium.launch({
-    executablePath: chromeExecutable,
-    headless: true,
+  const page = await openTestPortfolio(context, {
+    beforePage: async (browserContext) => {
+      await browserContext.addInitScript(() => {
+        delete window.IntersectionObserver;
+      });
+    },
   });
-
-  context.after(async () => {
-    await browser.close();
-    await closeServer(server);
-  });
-
-  const pageContext = await browser.newContext();
-  await pageContext.addInitScript(() => {
-    delete window.IntersectionObserver;
-  });
-  const page = await pageContext.newPage();
-  await page.goto(`http://127.0.0.1:${address.port}/`);
 
   const firstReveal = page.locator("[data-reveal]").first();
   assert.equal(await firstReveal.evaluate((element) => getComputedStyle(element).opacity), "1");
   assert.equal(await page.getByRole("heading", { name: "Engineering leadership, made tangible." }).isVisible(), true);
+});
+
+test("reduced-motion users receive visible static content", async (context) => {
+  const page = await openTestPortfolio(context, {
+    contextOptions: { reducedMotion: "reduce" },
+  });
+
+  const firstReveal = page.locator("[data-reveal]").first();
+  assert.equal(await firstReveal.evaluate((element) => getComputedStyle(element).opacity), "1");
+  assert.ok(
+    ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(
+      await firstReveal.evaluate((element) => getComputedStyle(element).transform),
+    ),
+  );
 });
